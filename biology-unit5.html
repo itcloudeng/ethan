@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 5 Biology Practice</title>
+<style>
+  :root{color-scheme:light;--ink:#191b38;--muted:#50566f;--line:#d9dce8;--accent:#4935a3;--paper:#fff;--wash:#f3f2f9;--good:#165745;--bad:#88354a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--wash);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+  header{background:#211b42;color:#fff}
+  .bar,main{max-width:880px;margin:auto;padding-inline:clamp(1rem,4vw,2rem)}
+  .bar{min-height:4.3rem;display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;padding-block:.6rem}
+  header button{background:transparent;color:white;border-color:#81799f;padding:.45rem .8rem}
+  main{padding-block:clamp(1.6rem,5vw,3.5rem)}
+  h1,h2,h3,p{margin:0 0 .65rem}
+  h1,h2,h3{line-height:1.15}
+  h1{font-size:clamp(2rem,6vw,3.6rem);letter-spacing:-.05em}
+  h2{font-size:clamp(1.25rem,3.5vw,1.8rem);letter-spacing:-.025em}
+  h3{font-size:1.1rem}
+  .small,.sub{color:var(--muted)}
+  .small{font-size:.9rem}
+  .eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.6rem)}
+  .card + .card{margin-top:1rem}
+  .grid .card{margin:0;display:flex;align-items:flex-start;flex-direction:column}
+  .grid button{margin-top:auto}
+  .grid p:last-of-type{margin-bottom:1rem}
+  button,.button{appearance:none;background:white;color:var(--ink);border:1px solid var(--line);border-radius:.55rem;padding:.65rem .9rem;font:inherit;font-weight:680;cursor:pointer;text-align:left}
+  button:hover,.button:hover{border-color:var(--accent)}
+  :focus-visible{outline:3px solid #7961e2;outline-offset:3px}
+  h1:focus,h2:focus{outline:none}
+  .primary{background:var(--accent);border-color:var(--accent);color:white}
+  .primary:hover{background:#392586}
+  .actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}
+  .meta{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+  progress{width:100%;height:.55rem;margin:.5rem 0 1.2rem;display:block;accent-color:var(--accent)}
+  fieldset{border:0;margin:0;padding:0;min-inline-size:0}
+  .options{display:grid;gap:.55rem;margin:1rem 0}
+  .option{display:flex;align-items:baseline;gap:.65rem;padding:.65rem .85rem;border:1px solid var(--line);border-radius:.55rem;cursor:pointer}
+  .option:has(input:checked){background:#f0ecff;border-color:var(--accent)}
+  input[type=radio]{accent-color:var(--accent)}
+  input[type=text], textarea{width:100%;background:white;border:1px solid #aeb3ca;border-radius:.5rem;font:inherit;padding:.65rem .75rem;color:var(--ink);display:block;margin:.35rem 0 .8rem}
+  textarea{min-height:6rem;resize:vertical}
+  .sequence{font:700 1.07rem/1.6 ui-monospace,monospace;letter-spacing:.045em;background:var(--wash);padding:.5rem .75rem;border-radius:.45rem;margin:.85rem 0;overflow-wrap:anywhere}
+  .feedback{margin-top:1rem;border-left:4px solid var(--accent);padding:.7rem .9rem;background:#f5f1ff;border-radius:.35rem}
+  .feedback.good{border-color:var(--good);background:#ecf7f2}
+  .feedback.bad{border-color:var(--bad);background:#fcf0f3}
+  .feedback p:last-child,.card p:last-child{margin-bottom:0}
+  .score{font-size:clamp(2.5rem,7vw,4rem);font-weight:800;line-height:1;letter-spacing:-.055em;margin:.8rem 0}
+  details{border-top:1px solid var(--line);padding:.6rem 0}
+  summary{cursor:pointer;font-weight:650}
+  details ul,.topics{margin:.55rem 0;padding-left:1.25rem}
+  li+li{margin-top:.4rem}
+  .notice{min-height:1.5em;margin-top:.7rem}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+  @media(max-width:580px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><nav class="bar" aria-label="Main navigation"><strong>HONORS BIOLOGY · UNIT 5</strong><button id="nav">Progress</button></nav></header>
+<main id="app"></main>
+<noscript>This quiz needs JavaScript enabled in your browser.</noscript>
+<script>
+'use strict';
+
+const topics = {
+  structure: 'DNA structure',
+  replication: 'DNA replication',
+  synthesis: 'RNA and protein synthesis',
+  mutations: 'Mutations',
+  expression: 'Genes, environment, and epigenetics',
+};
+
+function choice(id, topic, pages, prompt, correct, distractors, explanation) {
+  return {id, topic, pages, prompt, kind:'choice', options:[correct, ...distractors], explanation};
+}
+
+function typed(id, topic, pages, prompt, sequence, answer, explanation) {
+  return {id, topic, pages, prompt, sequence, kind:'typed', answer, explanation};
+}
+
+function written(id, topic, pages, prompt, explanation) {
+  return {id, topic, pages, prompt, kind:'written', explanation};
+}
+
+// The page references use the numbers printed in the Honors Biology Unit 5 packet.
+const bank = [
+  choice('nucleotide','structure','3, 5','Which three parts make up a DNA nucleotide?',
+    'Phosphate, deoxyribose sugar, and a nitrogenous base',
+    ['Phosphate, ribose sugar, and an amino acid','Two bases and a deoxyribose sugar','Deoxyribose sugar, an amino acid, and a peptide bond'],
+    'The three parts are a phosphate group, deoxyribose, and a nitrogenous base.'),
+  choice('helix','structure','1, 3–4','What is the shape of a DNA molecule?',
+    'Double helix',['A single straight strand','A chain of amino acids','A single ring'],
+    'The double helix resembles a twisted ladder.'),
+  choice('rings','structure','5','Which two DNA bases are double-ring purines?',
+    'Adenine and guanine',['Cytosine and thymine','Adenine and thymine','Guanine and cytosine'],
+    'A and G are purines. C and T are single-ring pyrimidines.'),
+  choice('bonds','structure','5','What holds the paired bases together, and what joins the sugar and phosphate in the backbone?',
+    'Hydrogen bonds between bases, covalent bonds in the backbone',
+    ['Covalent bonds between bases, hydrogen bonds in the backbone','Hydrogen bonds in both places','Peptide bonds between bases, covalent bonds in the backbone'],
+    'There are two hydrogen bonds in each A–T pair and three in each C–G pair. The backbone has covalent bonds.'),
+  choice('chromatin','structure','3–4, 6','What form does DNA take when it is loosely packed during interphase?',
+    'Chromatin',['A pair of separated sister chromatids','An RNA primer','A chain of amino acids'],
+    'DNA is loosely packed as chromatin during interphase and condenses into visible chromosomes during cell division.'),
+  choice('s-phase','replication','6','When is DNA copied before cell division?',
+    'S phase of interphase',['During cell division','During translation','When chromatin first becomes a visible chromosome'],
+    'DNA replication happens in S phase, before the cell divides.'),
+  choice('why-copy','replication','6','Why does a cell copy its DNA before dividing?',
+    'So each new cell can receive a copy of the DNA',
+    ['So the DNA can become a protein','So each new cell can receive only half the genetic information','So the DNA will use uracil'],
+    'New cells are needed for growth, repair, replacement, and reproduction. Copying DNA provides genetic instructions for the new cells.'),
+  choice('helicase','replication','7','Which enzyme opens the DNA at the replication fork?',
+    'Helicase',['DNA ligase','Primase','DNA polymerase'],
+    'Helicase breaks the hydrogen bonds between the paired bases. Each original strand can then act as a template.'),
+  choice('primer','replication','7–8','What does primase add, and why?',
+    'An RNA primer that gives DNA polymerase a starting point',
+    ['A stop codon that ends translation','An Okazaki fragment that seals the backbone','A completed new DNA strand for helicase to unzip'],
+    'Primase adds a short RNA primer. DNA polymerase starts adding DNA nucleotides at that primer.'),
+  choice('direction','replication','7–8','In which direction does DNA polymerase build the new DNA strand?',
+    '5′ to 3′',['3′ to 5′','Either direction on the same strand','Toward the 5′ end only'],
+    'DNA polymerase builds new DNA only in the 5′ to 3′ direction and checks for mistakes.'),
+  choice('fragments','replication','7–8','Which new DNA strand is made in Okazaki fragments?',
+    'The lagging strand',['The leading strand','Both strands','The original double helix'],
+    'The leading strand is built continuously. The lagging strand is built in pieces, called Okazaki fragments.'),
+  choice('ligase','replication','8','Which enzyme seals the pieces of the lagging strand?',
+    'DNA ligase',['Helicase','Primase','RNA polymerase'],
+    'DNA ligase seals the gaps between the DNA fragments.'),
+  choice('semi','replication','8, 21–22','What does semiconservative replication mean?',
+    'Each new DNA molecule has one original strand and one new strand',
+    ['One DNA molecule has both old strands and the other has both new strands','Both new molecules contain only new strands','Only half of each original strand is copied'],
+    'Each original strand serves as a template and stays paired with its newly built strand.'),
+  typed('complement','replication','7','Write the complementary DNA bases for this part of the packet’s sequence, in the same left-to-right order.',
+    'ACG TTC GAC TAG','TGC AAG CTG ATC','In DNA, A pairs with T and C pairs with G. Match each letter directly across its partner.'),
+  written('explain-lag','replication','7–8, 21–22','Explain why the leading strand is made continuously while the lagging strand is made in pieces.',
+    'Check for three ideas. The DNA templates run in opposite directions. DNA polymerase can only build new DNA 5′ to 3′. That lets it follow the fork on the leading strand, while the lagging strand is made in short fragments that ligase joins.'),
+  choice('dna-rna','synthesis','1, 10','Which description matches RNA in the packet’s DNA/RNA comparison?',
+    'Usually one strand, ribose sugar, and uracil',
+    ['Two strands, deoxyribose sugar, and thymine','One strand, deoxyribose sugar, and thymine','Two strands, ribose sugar, and thymine'],
+    'The packet compares single-stranded RNA with double-stranded DNA. RNA uses ribose and U, while DNA uses deoxyribose and T.'),
+  choice('transcribe','synthesis','10, 23','What happens during transcription in the nucleus?',
+    'RNA polymerase uses DNA to make mRNA',['DNA polymerase joins amino acids','A ribosome copies DNA to make a second DNA molecule','tRNA turns a protein into mRNA'],
+    'RNA polymerase builds a complementary mRNA copy from a DNA template.'),
+  choice('translate','synthesis','11, 24–25','Where is mRNA translated into an amino acid chain?',
+    'At a ribosome in the cytoplasm',['At the replication fork','Inside the DNA double helix','At a nuclear pore'],
+    'The ribosome reads mRNA, and amino acids are joined into a chain.'),
+  choice('rna-jobs','synthesis','1, 10–11, 23','Which set correctly matches the three types of RNA to their jobs?',
+    'mRNA carries the code, tRNA brings amino acids, and rRNA helps make up the ribosome',
+    ['mRNA brings amino acids, tRNA makes up the ribosome, and rRNA carries the code','mRNA makes up the ribosome, tRNA carries the code from DNA, and rRNA brings amino acids','All three carry amino acids to the ribosome'],
+    'Messenger RNA carries the message. Transfer RNA carries amino acids. Ribosomal RNA is part of the ribosome.'),
+  choice('codon','synthesis','11, 24','Where are codons and anticodons found?',
+    'Codons are on mRNA, and anticodons are on tRNA',['Both are on DNA','Codons are on tRNA, and anticodons are on mRNA','Both are on the amino acid chain'],
+    'A codon is a group of three mRNA bases. A matching three-base anticodon is on tRNA.'),
+  choice('start-stop','synthesis','11–12','Which list identifies the start codon and the three stop codons?',
+    'Start AUG. Stops UAA, UAG, and UGA.',
+    ['Start UGA. Stops UAA, UAG, and AUG.','Start AUG. Stops UUU, UUC, and UUG.','Start UAA. Stops UAC, UAU, and AUG.'],
+    'AUG codes for methionine and signals the start. UAA, UAG, and UGA signal a stop.'),
+  typed('mrna-short','synthesis','10','Transcribe the packet’s DNA template to mRNA.',
+    'CTT CGA','GAA GCU','DNA C pairs with RNA G, DNA G with RNA C, DNA T with RNA A, and DNA A with RNA U.'),
+  typed('mrna-long','synthesis','16','Transcribe the original DNA template from the mutation worksheet.',
+    'TAC ACC TTG GCG ACG ACT','AUG UGG AAC CGC UGC UGA','Pair each DNA base with its RNA partner and keep the bases in order.'),
+  typed('aa-long','synthesis','11–12, 16','Use the packet’s mRNA codon chart. Type the amino acids in order, separated by commas. Include STOP at the end.',
+    'AUG UGG AAC CGC UGC UGA',
+    [['methionine','met'],['tryptophan','trp'],['asparagine','asn'],['arginine','arg'],['cysteine','cys'],['stop']],
+    'Read one mRNA codon at a time. AUG starts the chain with methionine, and UGA stops translation.'),
+  choice('peptide','synthesis','1, 9, 11, 25','What type of bond joins amino acids in a growing protein chain?',
+    'Peptide bond',['Hydrogen bond between DNA bases','A sugar-phosphate bond in DNA','A base pair'],
+    'Peptide bonds connect the amino acids in the chain.'),
+  written('explain-translation','synthesis','11, 24–25','Explain how a ribosome uses mRNA and tRNA to build a protein.',
+    'Check for three ideas. The ribosome reads mRNA codons in order. A matching tRNA anticodon brings the right amino acid. The amino acids join into a chain, and translation ends at a stop codon.'),
+  choice('point','mutations','13–14','Which change is a substitution?',
+    'One DNA base is replaced by another',['One DNA base is removed','One DNA base is added','RNA leaves the nucleus'],
+    'A substitution replaces a base and keeps the sequence the same length.'),
+  choice('silent','mutations','14, 26','The packet changes mRNA codon GUA to GUU. What happens to the amino acid?',
+    'It stays valine',['It changes to glycine','It becomes a stop signal','It is removed and the reading frame shifts'],
+    'GUA and GUU both code for valine. This is a silent mutation.'),
+  choice('early-stop','mutations','14, 16','On the mutation worksheet, the second mRNA codon changes from UGG to UAG. What happens?',
+    'Translation stops early',['Translation continues and the same amino acid is added','One base is inserted and all later codons shift','The normal stop signal is lost and translation continues farther'],
+    'UAG is a stop codon. A substitution that creates an early stop is a nonsense mutation.'),
+  choice('missense','mutations','14','A substitution changes which amino acid is added. What kind of mutation is it?',
+    'Missense',['Silent','Nonsense','Frameshift'],
+    'Missense changes the amino acid. Silent keeps the same amino acid, and nonsense creates a stop signal.'),
+  typed('mutant-rna','mutations','18','One base has been deleted in the packet’s mutation #5. Transcribe the new DNA template exactly as shown, including the final two bases.',
+    'TAC ACC TTG GGA CGA CT','AUG UGG AAC CCU GCU GA','The unchanged start still reads AUG UGG AAC. The deletion shifts later codons, leaving GA as an incomplete triplet in this excerpt.'),
+  written('explain-shift','mutations','14–15, 19, 26','Why can deleting one base have a bigger effect on a protein than substituting one base?',
+    'Check for two ideas. A one-base deletion shifts how the later bases are grouped into codons, so several amino acids can change. A substitution can change one codon and may leave the amino acid unchanged.'),
+  choice('base85','mutations','19','In the packet’s bonus, a frameshift begins at base 85. How many complete codons come before the change?',
+    '28',['27','29','35'],
+    'The first 84 bases are before the change. Divide 84 by 3 bases per codon to get 28.'),
+  choice('environment','expression','19, 27','Which packet example most directly illustrates an environmental exposure?',
+    'A baby develops lead poisoning after eating lead-based paint',
+    ['A person is born with brown eyes','A new DNA strand pairs with its original strand','A ribosome links amino acids together'],
+    'The lead comes from exposure to the paint.'),
+  choice('expression','expression','20','What does the packet mean when it says that a gene is expressed?',
+    'The gene is turned on and its information is used to make a product',
+    ['A base is removed from DNA','The gene has been copied into all daughter chromosomes','A ribosome has copied the entire genome'],
+    'The packet describes expression as turning on a gene so its instructions can be used.'),
+  choice('tags','expression','20–21, 27','What can an epigenetic tag change?',
+    'How active a gene is while the DNA base sequence stays the same',
+    ['The order of the DNA bases','The A–T and C–G pairing rules','The number of bases in every codon'],
+    'Chemical tags can affect whether a gene is turned on or off while leaving the DNA sequence the same.'),
+  choice('coil','expression','20–21, 27','In the packet’s diagram, how is DNA packed when the gene is turned off?',
+    'Tightly coiled',['Uncoiled and easier to access','Separated into individual bases','Cut into Okazaki fragments'],
+    'The packet compares tightly packed DNA with more open DNA where genes can be expressed.'),
+  choice('imprint','expression','21, 27','Which packet term describes gene activity affected by epigenetic marks inherited from a parent?',
+    'Imprinting',['Translation','Semiconservative replication','Frameshift'],
+    'The packet links imprinting to epigenetic marks passed on from parents.'),
+  written('explain-twins','expression','20–21, 27','How can identical twins become physically different as they get older even though they have the same DNA?',
+    'Check for two ideas. Twins can have different experiences or environmental exposures. Those differences can affect epigenetic tags and change which genes are expressed without changing the DNA sequence.'),
+];
+
+const modes = {
+  dna: {title:'DNA quiz', description:'DNA structure, base pairing, and replication.', ids:bank.filter(q => ['structure','replication'].includes(q.topic)).map(q => q.id)},
+  full: {title:'Full Unit 5 test', description:'DNA, RNA, protein synthesis, mutations, and epigenetics.', ids:bank.map(q => q.id)},
+};
+const byId = new Map(bank.map(q => [q.id,q]));
+const app = document.getElementById('app');
+const nav = document.getElementById('nav');
+const storageKey = 'ethan.biology.unit5.progress.v1';
+let history = load();
+let session = null;
+let storageFailed = false;
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+
+function load() {
+  try { return normalizeHistory(JSON.parse(localStorage.getItem(storageKey) || '[]')); }
+  catch { return []; }
+}
+
+function normalizeHistory(attempts) {
+  if (!Array.isArray(attempts)) throw new Error('Expected a list of attempts.');
+  const unique = new Map();
+  for (const a of attempts) {
+    if (!a || typeof a.id !== 'string' || a.id.length > 100 ||
+        !Object.hasOwn(modes,a.mode) || typeof a.date !== 'string' || !Number.isFinite(Date.parse(a.date)) ||
+        typeof a.retry !== 'boolean' || !Array.isArray(a.results)) continue;
+    const allowed = new Set(modes[a.mode].ids);
+    const results = new Map();
+    for (const row of a.results) {
+      if (row && allowed.has(row.id) && typeof row.ok === 'boolean') results.set(row.id,{id:row.id,ok:row.ok});
+    }
+    if (!results.size || (!a.retry && results.size !== allowed.size)) continue;
+    unique.set(a.id,{id:a.id,mode:a.mode,date:a.date,retry:a.retry,results:[...results.values()]});
+  }
+  return [...unique.values()].sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
+}
+
+function save(attempt) {
+  history = normalizeHistory([attempt,...history,...load()]);
+  try { localStorage.setItem(storageKey,JSON.stringify(history)); storageFailed = false; }
+  catch { storageFailed = true; }
+}
+
+function score(rows) {
+  const auto = rows.filter(r => byId.get(r.id).kind !== 'written');
+  const write = rows.filter(r => byId.get(r.id).kind === 'written');
+  return {correct:auto.filter(r => r.ok).length,total:auto.length,ready:write.filter(r => r.ok).length,written:write.length};
+}
+
+function scoreText(s) {
+  return [s.total ? `${s.correct}/${s.total} scored` : '',s.written ? `${s.ready}/${s.written} written self-checks met` : ''].filter(Boolean).join(' · ');
+}
+
+function setPage(html, label, action) {
+  app.innerHTML = html;
+  nav.textContent = label;
+  nav.onclick = action;
+  app.querySelector('h1, h2')?.focus();
+}
+
+function bind(id, listener) {
+  document.getElementById(id)?.addEventListener('click',listener);
+}
+
+function home() {
+  session = null;
+  setPage(`
+    <p class="eyebrow">Practice from the class packet</p>
+    <h1 tabindex="-1">DNA, RNA &amp;<br> protein synthesis</h1>
+    <p class="sub">Use your Unit 5 packet. Check each answer and see which page to revisit.</p>
+    <section class="grid" aria-label="Quiz modes">
+      ${Object.entries(modes).map(([key,mode]) => `
+        <article class="card">
+          <p class="eyebrow">${mode.ids.length} questions</p>
+          <h2>${mode.title}</h2>
+          <p>${mode.description}</p>
+          <button class="primary" id="start-${key}">Start ${key === 'dna' ? 'DNA quiz' : 'full test'}</button>
+        </article>`).join('')}
+    </section>
+    <p class="small">Use the codon chart on packet pages 11–12 for translation practice.</p>
+    <p class="small">Open Progress to see completed attempts saved in this browser.</p>`, 'Progress', progressPage);
+  Object.keys(modes).forEach(mode => bind('start-'+mode, () => start(mode)));
+}
+
+function start(mode, retryIds) {
+  session = {mode,ids:retryIds ?? modes[mode].ids,retry:!!retryIds,index:0,results:[]};
+  questionPage();
+}
+
+function shuffledOptions(options) {
+  const entries = options.map((label,index) => ({label,index}));
+  for (let i=entries.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [entries[i],entries[j]] = [entries[j],entries[i]];
+  }
+  return entries;
+}
+
+function questionPage() {
+  const q = byId.get(session.ids[session.index]);
+  const sequence = typeof q.answer === 'string';
+  const fields = q.kind === 'choice' ? `
+    <fieldset aria-labelledby="prompt"><legend class="sr-only">Choose one answer</legend><div class="options">
+      ${shuffledOptions(q.options).map(o => `<label class="option"><input type="radio" name="answer" value="${o.index}" required> <span>${escapeHtml(o.label)}</span></label>`).join('')}
+    </div></fieldset>` : q.kind === 'typed' ? `
+    <label for="typed">Your answer</label>
+    <p class="small" id="format">${sequence ? 'Spaces and letter case are optional.' : 'Use full amino acid names or three-letter abbreviations. Separate entries with commas.'}</p>
+    <input id="typed" name="answer" type="text" aria-describedby="format" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="150">` : `
+    <label for="written">Write your explanation before checking it</label>
+    <textarea id="written" name="answer" required maxlength="2000"></textarea>
+    <p class="small">You’ll score this one using the checklist.</p>`;
+  setPage(`
+    <div class="meta"><p class="eyebrow">${topics[q.topic]}</p>
+      <p class="small">Question ${session.index+1} of ${session.ids.length}</p></div>
+    <progress aria-label="Questions completed" value="${session.index}" max="${session.ids.length}"></progress>
+    <section class="card">
+      <h1 id="prompt" tabindex="-1" style="font-size:clamp(1.35rem,4vw,2rem);letter-spacing:-.025em">${escapeHtml(q.prompt)}</h1>
+      ${q.sequence ? `<p class="sequence">${escapeHtml(q.sequence)}</p>` : ''}
+      <form id="answer-form">
+        ${fields}
+        <button class="primary" id="check" type="submit">${q.kind === 'written' ? 'Show checklist' : 'Check answer'}</button>
+      </form>
+      <div id="feedback" aria-live="polite"></div>
+      <div class="actions" id="question-actions"></div>
+    </section>`, 'Home', leaveQuiz);
+  document.getElementById('answer-form').addEventListener('submit',event => {
+    event.preventDefault();
+    const answer = new FormData(event.currentTarget).get('answer').trim();
+    if (!answer) {
+      const field = event.currentTarget.querySelector('input[type=text],textarea');
+      field.setCustomValidity('Enter your answer first.');
+      field.reportValidity();
+      field.addEventListener('input',() => field.setCustomValidity(''),{once:true});
+      return;
+    }
+    for (const el of event.currentTarget.elements) el.disabled = true;
+    const feedback = document.getElementById('feedback');
+    const controls = document.getElementById('question-actions');
+    const source = `<p class="small">Unit 5 packet · ${q.pages.includes(',') || q.pages.includes('–') ? 'pages' : 'page'} ${q.pages}</p>`;
+    if (q.kind === 'written') {
+      feedback.innerHTML = `<div class="feedback"><p><strong>Check your explanation</strong></p><p>${escapeHtml(q.explanation)}</p>${source}</div>`;
+      controls.innerHTML = '<button class="primary" id="met">I included the key ideas</button><button id="review">I need more practice</button>';
+      bind('met',() => advance(q,true));
+      bind('review',() => advance(q,false));
+      document.getElementById('met').focus();
+      return;
+    }
+    const ok = grade(q,answer);
+    const expected = q.kind === 'choice' ? q.options[0] : Array.isArray(q.answer) ? q.answer.map(names => names[0]).join(', ') : q.answer;
+    feedback.innerHTML = `<div class="feedback ${ok ? 'good' : 'bad'}">
+      <p><strong>${ok ? 'Correct' : 'Review this one'}</strong></p>
+      ${ok ? '' : `<p><strong>Answer</strong> · ${escapeHtml(expected)}</p>`}
+      <p>${escapeHtml(q.explanation)}</p>${source}</div>`;
+    controls.innerHTML = `<button class="primary" id="next">${session.index+1 === session.ids.length ? 'See results' : 'Next question'}</button>`;
+    bind('next',() => advance(q,ok));
+    document.getElementById('next').focus();
+  });
+}
+
+function grade(q,value) {
+  if (q.kind === 'choice') return value === '0';
+  if (typeof q.answer === 'string') {
+    const letters = text => text.replace(/[\s,\-–]+/g,'').toUpperCase();
+    return letters(value) === letters(q.answer);
+  }
+  const names = value.toLowerCase().split(/[,/;\-–>→\s]+/).filter(Boolean);
+  return names.length === q.answer.length && names.every((name,index) => q.answer[index].includes(name));
+}
+
+function leaveQuiz() {
+  if (window.confirm('Leave this attempt? Only completed attempts are saved.')) home();
+}
+
+function advance(q,ok) {
+  session.results.push({id:q.id,ok});
+  session.index++;
+  if (session.index < session.ids.length) {
+    questionPage();
+    return;
+  }
+  const attempt = {
+    id:globalThis.crypto?.randomUUID?.() ?? Date.now()+'-'+Math.random().toString(36).slice(2),
+    mode:session.mode,date:new Date().toISOString(),retry:session.retry,results:session.results,
+  };
+  save(attempt);
+  session = null;
+  resultsPage(attempt);
+}
+
+function reviewList(attempt) {
+  const missed = attempt.results.filter(r => !r.ok);
+  if (!missed.length) return '<p class="small">Every scored answer and written self-check was marked correct.</p>';
+  return `<ul>${missed.map(row => {
+    const q = byId.get(row.id);
+    return `<li>${escapeHtml(q.prompt)} <span class="small">· Packet ${q.pages}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+function topicList(attempt) {
+  return `<ul class="topics">${Object.keys(topics).map(topic => {
+    const rows = attempt.results.filter(row => byId.get(row.id).topic === topic);
+    return rows.length ? `<li><strong>${topics[topic]}</strong> · ${scoreText(score(rows))}</li>` : '';
+  }).join('')}</ul>`;
+}
+
+function resultsPage(attempt) {
+  const totals = score(attempt.results);
+  const missed = attempt.results.filter(r => !r.ok).map(r => r.id);
+  setPage(`
+    <p class="eyebrow">${modes[attempt.mode].title}${attempt.retry ? ' · Retry' : ''}</p>
+    <h1 tabindex="-1">Your results</h1>
+    <section class="card">
+      ${totals.total ? `<p class="score">${totals.correct}/${totals.total}</p><p>Scored questions correct</p>` : ''}
+      ${totals.written ? `<p>${totals.ready}/${totals.written} written self-checks met</p>` : ''}
+      <h2>By topic</h2>
+      ${topicList(attempt)}
+      ${missed.length ? '<h2>What to review</h2>' : ''}
+      ${reviewList(attempt)}
+      ${storageFailed ? '<p class="notice" role="status">Browser storage is unavailable. This attempt will be visible until you close or reload the page.</p>' : ''}
+      <div class="actions">${missed.length ? '<button class="primary" id="retry">Retry missed questions</button>' : ''}<button id="all-progress">View progress</button></div>
+    </section>`, 'Home', home);
+  bind('retry',() => start(attempt.mode,missed));
+  bind('all-progress',progressPage);
+}
+
+function progressPage() {
+  history = normalizeHistory([...history,...load()]);
+  const date = new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'});
+  setPage(`
+    <p class="eyebrow">Completed attempts</p>
+    <h1 tabindex="-1">Progress</h1>
+    <section class="card">
+      <h2>Attempt history</h2>
+      ${history.length ? history.map(a => `<details>
+        <summary>${modes[a.mode].title}${a.retry ? ' · Retry' : ''} · ${scoreText(score(a.results))}</summary>
+        <p class="small">${escapeHtml(date.format(new Date(a.date)))}</p>
+        ${topicList(a)}
+        <h3>What to review</h3>
+        ${reviewList(a)}
+      </details>`).join('') : '<p class="sub">Finish a quiz to see your progress here.</p>'}
+    </section>
+    <p class="small notice">${storageFailed ? 'This browser could not save progress.' : 'Progress is saved in this browser.'}</p>`, 'Home', home);
+}
+
+home();
+</script>
+</body>
+</html>
