@@ -297,12 +297,12 @@ function home() {
 }
 
 function start(mode, retryIds) {
-  session = {mode,ids:retryIds ?? modes[mode].ids,retry:!!retryIds,index:0,results:[]};
+  session = {mode,ids:shuffled(retryIds ?? modes[mode].ids),retry:!!retryIds,index:0,results:[]};
   questionPage();
 }
 
-function shuffledOptions(options) {
-  const entries = options.map((label,index) => ({label,index}));
+function shuffled(items) {
+  const entries = [...items];
   for (let i=entries.length-1;i>0;i--) {
     const j = Math.floor(Math.random()*(i+1));
     [entries[i],entries[j]] = [entries[j],entries[i]];
@@ -315,7 +315,7 @@ function questionPage() {
   const sequence = typeof q.answer === 'string';
   const fields = q.kind === 'choice' ? `
     <fieldset aria-labelledby="prompt"><legend class="sr-only">Choose one answer</legend><div class="options">
-      ${shuffledOptions(q.options).map(o => `<label class="option"><input type="radio" name="answer" value="${o.index}" required> <span>${escapeHtml(o.label)}</span></label>`).join('')}
+      ${shuffled(q.options.map((label,index) => ({label,index}))).map(o => `<label class="option"><input type="radio" name="answer" value="${o.index}" required> <span>${escapeHtml(o.label)}</span></label>`).join('')}
     </div></fieldset>` : q.kind === 'typed' ? `
     <label for="typed">Your answer</label>
     <p class="small" id="format">${sequence ? 'Spaces and letter case are optional.' : 'Use full amino acid names or three-letter abbreviations. Separate entries with commas.'}</p>
