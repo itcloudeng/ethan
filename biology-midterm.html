@@ -22,7 +22,6 @@ h1{font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15;margin:0 70px 7px 0}h2{
 .worksheetTools{margin-top:16px}.worksheetTools a{color:var(--green)}
 .worksheetAnswers>summary{cursor:pointer;color:var(--green);font-weight:800}
 .optionalMock>summary{cursor:pointer;color:var(--muted);font-weight:760}
-.optionalMock>.grid{margin-top:12px}
 .worksheetAnswers[open] .showWorksheetAnswers,.worksheetAnswers:not([open]) .hideWorksheetAnswers{display:none}
 .worksheetAnswers h3{margin-top:16px}
 .feedback{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f5f8f6}.feedback.good{background:var(--green2)}.feedback.bad{background:var(--badbg)}
@@ -204,13 +203,6 @@ function home(){mode="";app.innerHTML=`
   <button class="choice" onclick="hambrickIntro()"><h3>${HAMBRICK_TITLE}</h3><p>${HAMBRICK_LENGTH} questions drawn from the teacher’s ${HAMBRICK_QUESTIONS.length}-question bank.</p></button>
   <button class="choice" onclick="graphicReview()"><h3>Graphic Review</h3><p>Ms Hambrick’s worksheet with graphs, diagrams, and labeling practice.</p></button>
  </div>
- <details class="reviewCard optionalMock">
-  <summary>Optional mock exam and results</summary>
-  <div class="grid">
-   <button class="choice" onclick="startTest()"><h3>40-Question Midterm</h3><p>Eight questions per unit. No feedback until submission.</p></button>
-   <button class="choice" onclick="historyView()"><h3>Results and Readiness</h3><p>Track full-test scores, unit performance, and consistency on this browser.</p></button>
-  </div>
- </details>
  `}
 
 const GRAPHIC_REVIEW_PAGES = [
