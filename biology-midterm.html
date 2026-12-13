@@ -192,9 +192,9 @@ function home(){mode="";app.innerHTML=`
  <div class="eyebrow">Gibbons Honors Biology</div><h1>Midterm Study Center</h1>
  <div class="unitGrid">${Object.entries(UNITS).map(([u,v])=>`<button class="unitChip" onclick="reviewView('${u}')">${v.name}<small>${v.short}</small></button>`).join("")}</div>
  <div class="grid">
-  <button class="choice" onclick="startTest()"><h3>40-Question Midterm</h3><p>Eight questions per unit. No feedback until submission.</p></button>
   <button class="choice" onclick="hambrickIntro()"><h3>Ms Hambrick’s Practice</h3><p>${HAMBRICK_LENGTH} questions drawn from the teacher’s ${HAMBRICK_QUESTIONS.length}-question bank.</p></button>
   <button class="choice" onclick="graphicReview()"><h3>Graphic Review</h3><p>Ms Hambrick’s worksheet with graphs, diagrams, and labeling practice.</p></button>
+  <button class="choice" onclick="startTest()"><h3>40-Question Midterm</h3><p>Eight questions per unit. No feedback until submission.</p></button>
   <button class="choice" onclick="historyView()"><h3>Results and Readiness</h3><p>Track full-test scores, unit performance, and consistency on this browser.</p></button>
  </div>
  `}
