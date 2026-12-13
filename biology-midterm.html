@@ -20,6 +20,9 @@ h1{font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15;margin:0 70px 7px 0}h2{
 .practiceDiagram{display:block;width:320px;max-width:100%;height:auto;margin:0 0 16px;background:white}
 .worksheetPage{display:block;width:100%;height:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px}
 .worksheetTools{margin-top:16px}.worksheetTools a{color:var(--green)}
+.worksheetAnswers>summary{cursor:pointer;color:var(--green);font-weight:800}
+.worksheetAnswers[open] .showWorksheetAnswers,.worksheetAnswers:not([open]) .hideWorksheetAnswers{display:none}
+.worksheetAnswers h3{margin-top:16px}
 .feedback{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f5f8f6}.feedback.good{background:var(--green2)}.feedback.bad{background:var(--badbg)}
 .reviewCard{border:1px solid var(--line);border-radius:14px;padding:17px;margin:12px 0}.reviewCard h3{color:var(--navy)}.reviewCard ul{margin:9px 0 0;padding-left:22px}.reviewCard li{margin:5px 0}.equation{font-weight:760;background:#f5f8f6;border-radius:10px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}.compare{width:100%;border-collapse:collapse;margin-top:10px}.compare th,.compare td{text-align:left;border-bottom:1px solid var(--line);padding:9px 7px;vertical-align:top}.compare th{color:var(--muted);font-size:.88rem}
 .callout{border-left:4px solid var(--gold);background:#fffaf0;padding:12px 14px;border-radius:8px;margin:14px 0}.ready{border-left-color:var(--green);background:var(--green2)}.score{font-size:3rem;font-weight:850;line-height:1;margin:12px 0}.mastery{padding:14px;border:1px solid var(--line);border-radius:13px;margin:10px 0}.mastery strong{display:flex;justify-content:space-between;gap:12px}.bar{height:8px;background:#e8eeea;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green)}
@@ -205,6 +208,69 @@ const GRAPHIC_REVIEW_PAGES = [
  "DNA & Protein Synthesis"
 ];
 
+const GRAPHIC_REVIEW_ANSWERS = [
+ `<h3>Experiment and graph</h3>
+ <ol>
+  <li><strong>A:</strong> Eggshell strength, such as the force needed to break a shell. <strong>B:</strong> Amount of calcium added to the feed. <strong>C:</strong> Chickens given feed with added calcium. <strong>D:</strong> Chickens given the same base feed without added calcium.</li>
+  <li><strong>Independent variable:</strong> Year (x-axis). <strong>Dependent variable:</strong> U.S. population in millions (y-axis).</li>
+  <li>7 km (7,000 ÷ 1,000).</li>
+  <li>1,400 mL (14 × 100).</li>
+  <li>2,000 mg (200 × 10).</li>
+  <li>100× (10× eyepiece × 10× objective).</li>
+  <li>E · Experimental group is the test group.</li>
+  <li>C · Control group is the comparison group.</li>
+  <li>F · A hypothesis is a testable explanation or prediction.</li>
+  <li>A · The dependent variable is measured.</li>
+  <li>D · Constants are kept the same across groups.</li>
+  <li>B · The independent variable is deliberately changed.</li>
+ </ol>`,
+ `<h3>Organic compound concept map</h3>
+ <ol>
+  <li>Carbon</li><li>Oxygen</li><li>Nitrogen (2 and 3 can be swapped)</li><li>Phosphorus (already shown)</li>
+  <li>Monosaccharides</li><li>Disaccharides</li><li>Polysaccharides</li>
+  <li>Lipids</li><li>Fatty acids (with glycerol)</li><li>Examples of glycerol-based lipids: fats, oils, and many phospholipids.</li>
+  <li>Proteins</li><li>Amino acids</li><li>Nucleic acids</li><li>Nucleotides</li>
+  <li>DNA (the typically larger molecule in this map)</li><li>RNA (the typically smaller molecule in this map)</li>
+ </ol>
+ <p>Box 10 is open to interpretation without a word bank. Fats and oils are both triglycerides. Waxes are lipids too, but are usually made with a long-chain alcohol instead of glycerol. <a href="https://openstax.org/books/biology-2e/pages/3-3-lipids">OpenStax: Lipids</a></p>`,
+ `<h3>Cell graphic organizer</h3>
+ <ol>
+  <li>Nucleolus</li><li>Ribosomes</li><li>Insulin</li><li>Mitosis</li><li>Chromatin</li>
+  <li>DNA (chromatin also contains proteins)</li><li>Endoplasmic reticulum (rough ER is shown by the ribosome connection)</li>
+  <li>Delivery system</li><li>Cytoplasm</li><li>Mitochondria</li>
+  <li>Semipermeable</li><li>Export</li><li>Golgi body</li><li>Lysosomes</li><li>ATP</li>
+  <li>Diffusion</li><li>Osmosis (16 and 17 can be swapped)</li>
+  <li>Vesicles</li><li>Breaking down</li><li>Energy (ATP carries usable chemical energy)</li>
+ </ol>`,
+ `<h3>Passive transport (left)</h3>
+ <p>No cellular energy required. Net movement is from high to low concentration, down the gradient, making concentrations more equal for the substance that crosses.</p>
+ <ol><li>Simple diffusion</li><li>Osmosis</li><li>Facilitated diffusion through a channel or carrier</li></ol>
+ <h3>Active transport (right)</h3>
+ <p>Requires energy. Pumps can move solutes from low to high concentration, against the gradient, making concentrations more unequal.</p>
+ <ol><li>Protein pump</li><li>Endocytosis</li><li>Exocytosis</li></ol>
+ <p>The low-to-high rule describes the pump. Endocytosis and exocytosis use energy to move materials in vesicles.</p>`,
+ `<h3>Cellular respiration (top left)</h3>
+ <p><strong>Overall:</strong> Glucose + oxygen → carbon dioxide + water + ATP. Balanced for matter: C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O.</p>
+ <p>Left boxes, top to bottom: oxygen, glucose. Center: mitochondrion (glycolysis begins in the cytoplasm). Right boxes, top to bottom: carbon dioxide, water. Starburst: ATP. Purpose: transfer energy from glucose to ATP for cell work.</p>
+ <h3>Photosynthesis (top right)</h3>
+ <p><strong>Overall:</strong> Carbon dioxide + water + light energy → glucose + oxygen. Balanced for matter: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂, using light energy.</p>
+ <p>Left boxes, top to bottom: light energy, carbon dioxide, water. Center: chloroplast. Right boxes, top to bottom: oxygen, glucose. Purpose: store light energy as chemical energy in sugars.</p>
+ <h3>Respiration and fermentation in humans (bottom)</h3>
+ <p><strong>Starting box:</strong> Glucose. <strong>With oxygen:</strong> Aerobic respiration yields CO₂, H₂O, and a lot of ATP. <strong>Without oxygen:</strong> Glycolysis plus lactic acid fermentation yields lactate (called lactic acid on the worksheet) and less ATP (2 net from glycolysis).</p>
+ <p>The extra CO₂ in the word bank and the last box on the no-oxygen branch are misleading. Human lactate fermentation does not release CO₂. Lactate can later be used as fuel or converted back into glucose. <a href="https://openstax.org/books/biology-2e/pages/7-5-metabolism-without-oxygen">OpenStax: Metabolism without Oxygen</a></p>`,
+ `<h3>Cell diagram (left)</h3>
+ <ol>
+  <li>Cell membrane</li><li>Cytoplasm</li><li>DNA</li><li>Nuclear envelope</li>
+  <li>Transcription (RNA is being made from DNA)</li><li>mRNA in the nucleus</li>
+  <li>Nuclear pore, where mRNA exits into the cytoplasm</li><li>tRNA carrying an amino acid</li>
+  <li>Growing polypeptide (amino acid chain)</li><li>Ribosome, where translation takes place</li><li>mRNA being read by the ribosome</li>
+ </ol>
+ <h3>Translation diagram (right)</h3>
+ <p><strong>Phase:</strong> Elongation. <strong>Upper left:</strong> tRNA leaving the ribosome. <strong>Lower left:</strong> mRNA near its 5′ end (the square represents the 5′ cap). <strong>Right-side labels, top to bottom:</strong> growing polypeptide, amino acid (arginine), tRNA, anticodon (GCC). <strong>Lower right:</strong> mRNA codon (AGU in the middle). The large shaded structure is the ribosome. <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/3-4-protein-synthesis">OpenStax: Protein Synthesis</a></p>
+ <h3>Sequence and codon wheel</h3>
+ <p><strong>mRNA:</strong> 5′-AUG CGU AAU GCA-3′. <strong>Amino acids:</strong> Methionine → arginine → asparagine → alanine. Treat the supplied DNA as the template and read the mRNA codons from the center of the wheel outward. <a href="https://openstax.org/books/biology-2e/pages/15-1-the-genetic-code">OpenStax: The Genetic Code</a></p>`
+];
+
 function graphicReview(){
  app.innerHTML=`
  <h1>Graphic Review</h1>
@@ -216,6 +282,10 @@ function graphicReview(){
   <a href="biology-graphic-review/worksheet.pdf" target="_blank" rel="noopener">Open original PDF</a>
  </div>
  <img class="worksheetPage" id="worksheetImage" width="1224" height="1584">
+ <details class="reviewCard worksheetAnswers" id="worksheetAnswerPanel">
+  <summary><span class="showWorksheetAnswers">Show answers</span><span class="hideWorksheetAnswers">Hide answers</span></summary>
+  <div id="worksheetAnswers"></div>
+ </details>
  <div class="controls">
   <button class="btn secondary" id="worksheetPrev" onclick="stepWorksheetPage(-1)">Previous Page</button>
   <button class="btn primary" id="worksheetNext" onclick="stepWorksheetPage(1)">Next Page</button>
@@ -230,6 +300,8 @@ function showWorksheetPage(page){
  const image=document.getElementById("worksheetImage");
  image.alt=`Worksheet page ${page}: ${title}`;
  image.src=`biology-graphic-review/page-${page}.png`;
+ document.getElementById("worksheetAnswerPanel").open=false;
+ document.getElementById("worksheetAnswers").innerHTML=GRAPHIC_REVIEW_ANSWERS[page-1];
  document.getElementById("worksheetPage").value=String(page);
  document.getElementById("worksheetPrev").disabled=page===1;
  document.getElementById("worksheetNext").disabled=page===GRAPHIC_REVIEW_PAGES.length;
