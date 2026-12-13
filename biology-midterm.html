@@ -26,6 +26,10 @@ h1{font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15;margin:0 70px 7px 0}h2{
 .worksheetAnswers[open] .showWorksheetAnswers,.worksheetAnswers:not([open]) .hideWorksheetAnswers{display:none}
 .worksheetAnswers h3{margin-top:16px}
 .dnaPair,.dnaReference{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(min-width:1000px){
+ .shell:has(#dnaWorksheetPractice:not([hidden])){width:min(1240px,100%)}
+ .dnaPair{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+}
 .dnaFigure{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff}
 .dnaFigure img{position:absolute;max-width:none;height:auto;display:block;pointer-events:none}
 .dnaSpot{position:absolute;transform:translate(-50%,-50%);min-width:28px;height:28px;padding:0 4px;border:1px solid var(--navy);border-radius:99px;background:white;color:var(--navy);font-weight:800;cursor:pointer}
