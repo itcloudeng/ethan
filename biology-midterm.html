@@ -21,6 +21,8 @@ h1{font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15;margin:0 70px 7px 0}h2{
 .worksheetPage{display:block;width:100%;height:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px}
 .worksheetTools{margin-top:16px}.worksheetTools a{color:var(--green)}
 .worksheetAnswers>summary{cursor:pointer;color:var(--green);font-weight:800}
+.optionalMock>summary{cursor:pointer;color:var(--muted);font-weight:760}
+.optionalMock>.grid{margin-top:12px}
 .worksheetAnswers[open] .showWorksheetAnswers,.worksheetAnswers:not([open]) .hideWorksheetAnswers{display:none}
 .worksheetAnswers h3{margin-top:16px}
 .feedback{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f5f8f6}.feedback.good{background:var(--green2)}.feedback.bad{background:var(--badbg)}
@@ -192,11 +194,16 @@ function home(){mode="";app.innerHTML=`
  <div class="eyebrow">Gibbons Honors Biology</div><h1>Midterm Study Center</h1>
  <div class="unitGrid">${Object.entries(UNITS).map(([u,v])=>`<button class="unitChip" onclick="reviewView('${u}')">${v.name}<small>${v.short}</small></button>`).join("")}</div>
  <div class="grid">
-  <button class="choice" onclick="hambrickIntro()"><h3>Ms Hambrick’s Practice</h3><p>${HAMBRICK_LENGTH} questions drawn from the teacher’s ${HAMBRICK_QUESTIONS.length}-question bank.</p></button>
+  <button class="choice" onclick="hambrickIntro()"><h3>${HAMBRICK_TITLE}</h3><p>${HAMBRICK_LENGTH} questions drawn from the teacher’s ${HAMBRICK_QUESTIONS.length}-question bank.</p></button>
   <button class="choice" onclick="graphicReview()"><h3>Graphic Review</h3><p>Ms Hambrick’s worksheet with graphs, diagrams, and labeling practice.</p></button>
-  <button class="choice" onclick="startTest()"><h3>40-Question Midterm</h3><p>Eight questions per unit. No feedback until submission.</p></button>
-  <button class="choice" onclick="historyView()"><h3>Results and Readiness</h3><p>Track full-test scores, unit performance, and consistency on this browser.</p></button>
  </div>
+ <details class="reviewCard optionalMock">
+  <summary>Optional mock exam and results</summary>
+  <div class="grid">
+   <button class="choice" onclick="startTest()"><h3>40-Question Midterm</h3><p>Eight questions per unit. No feedback until submission.</p></button>
+   <button class="choice" onclick="historyView()"><h3>Results and Readiness</h3><p>Track full-test scores, unit performance, and consistency on this browser.</p></button>
+  </div>
+ </details>
  `}
 
 const GRAPHIC_REVIEW_PAGES = [
@@ -332,7 +339,7 @@ function startPractice(unitOverride=null,typeOverride=null){
 }
 function startApplication(){mode="practice";currentUnit="all";quiz=sh(Q.filter(x=>x[1]!=="recall")).slice(0,20).map(makeItem);idx=0;answers=[];selected=null;checked=false;question()}
 function startTest(){mode="test";quiz=balancedTest();idx=0;answers=[];selected=null;checked=false;question()}
-const HAMBRICK_TITLE = "Ms Hambrick’s Practice";
+const HAMBRICK_TITLE = "Hambrick Practice";
 // Inclusive question numbers from the teacher's worksheet, grouped by topic.
 // Draw sizes roughly match each topic's share of the full bank.
 const HAMBRICK_TOPICS = [
