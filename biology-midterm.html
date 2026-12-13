@@ -29,6 +29,13 @@ h1{font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15;margin:0 70px 7px 0}h2{
 .reviewCard{border:1px solid var(--line);border-radius:14px;padding:17px;margin:12px 0}.reviewCard h3{color:var(--navy)}.reviewCard ul{margin:9px 0 0;padding-left:22px}.reviewCard li{margin:5px 0}.equation{font-weight:760;background:#f5f8f6;border-radius:10px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}.compare{width:100%;border-collapse:collapse;margin-top:10px}.compare th,.compare td{text-align:left;border-bottom:1px solid var(--line);padding:9px 7px;vertical-align:top}.compare th{color:var(--muted);font-size:.88rem}
 .callout{border-left:4px solid var(--gold);background:#fffaf0;padding:12px 14px;border-radius:8px;margin:14px 0}.ready{border-left-color:var(--green);background:var(--green2)}.score{font-size:3rem;font-weight:850;line-height:1;margin:12px 0}.mastery{padding:14px;border:1px solid var(--line);border-radius:13px;margin:10px 0}.mastery strong{display:flex;justify-content:space-between;gap:12px}.bar{height:8px;background:#e8eeea;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green)}
 .history{width:100%;border-collapse:collapse;margin-top:12px}.history th,.history td{text-align:left;border-bottom:1px solid var(--line);padding:10px 6px;font-size:.92rem}.history th{color:var(--muted)}.reviewItem{border-top:1px solid var(--line);padding:14px 0}.reviewItem:first-child{border-top:0}
+.hambrickReview{margin:8px 0;border:1px solid var(--line);border-radius:10px}
+.hambrickReview>summary{padding:12px 14px;cursor:pointer;color:var(--navy);font-weight:750}
+.hambrickReview>summary:hover{background:var(--bg);border-radius:10px}
+.hambrickReviewBody{padding:0 14px 12px}
+.hambrickAnswer{padding:10px 12px;border-radius:8px}
+.hambrickCorrect{color:#075e33;background:var(--green2)}
+.hambrickSelected{color:#703b00;background:#fff4df}
 .fr{border:1px solid var(--line);border-radius:14px;padding:17px;margin:12px 0}.fr p{margin:7px 0}.rubric{background:#f5f8f6;border-radius:10px;padding:11px 13px;margin-top:10px}.rubric strong{color:var(--green)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}select{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;min-width:190px}.small{font-size:.88rem}
 @media(max-width:760px){.unitGrid{grid-template-columns:repeat(2,1fr)}.unitGrid .unitChip:last-child{grid-column:1/-1}}
@@ -416,6 +423,21 @@ function reviewHambrick(){
 function hambrickChoices(item,letters){
  return [...letters].map(letter=>`${letter}. ${item.opts[letter.charCodeAt(0)-65]}`).join(" or ");
 }
+function hambrickReviewItem({item,number,choice,correct}){
+ const extra=[...item.accepted].filter(letter=>!item.key.includes(letter)).join("");
+ const status=correct?"":choice===undefined?" · Unanswered":" · Incorrect";
+ return `<details class="hambrickReview">
+  <summary>Question ${number}${status}</summary>
+  <div class="hambrickReviewBody">
+   <p><strong>${esc(item.q)}</strong></p>
+   ${item.diagram?practiceDiagram():""}
+   <p class="hambrickAnswer hambrickCorrect"><strong>${extra?"Teacher’s key":"Correct answer"}:</strong> ${esc(hambrickChoices(item,item.key))}</p>
+   ${extra?`<p class="hambrickAnswer hambrickCorrect"><strong>Also accepted:</strong> ${esc(hambrickChoices(item,extra))}</p>`:""}
+   <p class="hambrickAnswer ${correct?"hambrickCorrect":"hambrickSelected"}"><strong>Your answer:</strong> ${esc(choice??"No answer")}</p>
+   ${item.note?`<p>${esc(item.note)}</p>`:""}
+  </div>
+ </details>`;
+}
 function submitHambrick(){
  const graded=quiz.map((item,i)=>{
   const choice=answers[i]?.choice;
@@ -424,23 +446,13 @@ function submitHambrick(){
   return {item,number:i+1,choice,correct};
  });
  const score=graded.filter(result=>result.correct).length;
- const review=graded.filter(({item,correct})=>!correct||item.note);
+ const missed=graded.filter(({correct})=>!correct);
+ const notes=graded.filter(({item,correct})=>correct&&item.note);
  app.innerHTML=`<div class="eyebrow">${HAMBRICK_TITLE}</div><h1>Your Results</h1>
  <div class="score">${Math.round(score/quiz.length*100)}%</div><p>${score} of ${quiz.length} correct</p>
- <div class="controls"><button class="btn primary" onclick="startHambrick()">Retake Exam</button><button class="btn secondary" onclick="home()">Home</button></div>
- ${review.length?`<h2>Missed Questions and Answer Notes</h2>`:""}
- ${review.map(({item,number,choice,correct})=>{
-  const extra=[...item.accepted].filter(letter=>!item.key.includes(letter)).join("");
-  return `<article class="reviewItem">
-   <div class="sectionTitle">Question ${number} · ${correct?"Correct":choice===undefined?"Unanswered":"Incorrect"}</div>
-   <strong>${esc(item.q)}</strong>
-   ${item.diagram?practiceDiagram():""}
-   <p>Your answer: ${esc(choice??"No answer")}</p>
-   <p>Teacher’s key: <strong>${esc(hambrickChoices(item,item.key))}</strong></p>
-   ${extra?`<p>Also accepted: ${esc(hambrickChoices(item,extra))}</p>`:""}
-   ${item.note?`<p>${esc(item.note)}</p>`:""}
-  </article>`;
- }).join("")}`;
+ ${missed.length?`<h2>Missed Questions (${missed.length})</h2>${missed.map(hambrickReviewItem).join("")}`:""}
+ ${notes.length?`<details class="reviewCard optionalMock"><summary>Notes on correct answers (${notes.length})</summary>${notes.map(hambrickReviewItem).join("")}</details>`:""}
+ <div class="controls"><button class="btn primary" onclick="startHambrick()">Retake Exam</button><button class="btn secondary" onclick="home()">Home</button></div>`;
 }
 function backToLast(){idx=quiz.length-1;selected=answers[idx]?.choice||null;question()}
 function submitTest(){let per={};Object.keys(UNITS).forEach(u=>per[u]={c:0,n:0});let correct=0,missed=[];quiz.forEach((x,i)=>{let choice=answers[i]?.choice||"No answer",ok=choice===x.a;per[x.unit].n++;if(ok){correct++;per[x.unit].c++}else missed.push({unit:x.unit,type:x.type,q:x.q,a:x.a,choice,exp:x.exp})});let rec={ts:new Date().toISOString(),score:correct,total:quiz.length,pct:Math.round(correct/quiz.length*100),per,missed};let h=getHist();h.push(rec);localStorage.setItem(key,JSON.stringify(h.slice(-50)));resultView(rec)}
