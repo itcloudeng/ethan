@@ -193,7 +193,7 @@ function home(){mode="";app.innerHTML=`
  <div class="unitGrid">${Object.entries(UNITS).map(([u,v])=>`<button class="unitChip" onclick="reviewView('${u}')">${v.name}<small>${v.short}</small></button>`).join("")}</div>
  <div class="grid">
   <button class="choice" onclick="startTest()"><h3>40-Question Midterm</h3><p>Eight questions per unit. No feedback until submission.</p></button>
-  <button class="choice" onclick="hambrickIntro()"><h3>Ms Hambrick’s Practice</h3><p>86 questions from the teacher’s practice set.</p></button>
+  <button class="choice" onclick="hambrickIntro()"><h3>Ms Hambrick’s Practice</h3><p>${HAMBRICK_LENGTH} questions drawn from the teacher’s ${HAMBRICK_QUESTIONS.length}-question bank.</p></button>
   <button class="choice" onclick="graphicReview()"><h3>Graphic Review</h3><p>Ms Hambrick’s worksheet with graphs, diagrams, and labeling practice.</p></button>
   <button class="choice" onclick="historyView()"><h3>Results and Readiness</h3><p>Track full-test scores, unit performance, and consistency on this browser.</p></button>
  </div>
@@ -333,19 +333,37 @@ function startPractice(unitOverride=null,typeOverride=null){
 function startApplication(){mode="practice";currentUnit="all";quiz=sh(Q.filter(x=>x[1]!=="recall")).slice(0,20).map(makeItem);idx=0;answers=[];selected=null;checked=false;question()}
 function startTest(){mode="test";quiz=balancedTest();idx=0;answers=[];selected=null;checked=false;question()}
 const HAMBRICK_TITLE = "Ms Hambrick’s Practice";
+// Inclusive question numbers from the teacher's worksheet, grouped by topic.
+// Draw sizes roughly match each topic's share of the full bank.
+const HAMBRICK_TOPICS = [
+ {draw:11, ranges:[[1,1],[69,86]]},           // Scientific method and life
+ {draw:7, ranges:[[3,13],[44,44]]},           // Biochemistry
+ {draw:8, ranges:[[14,23],[39,42]]},          // Cells and transport
+ {draw:10, ranges:[[24,38],[43,43],[45,45]]}, // Cell energy
+ {draw:14, ranges:[[2,2],[46,68]]}            // Genetics
+];
+const HAMBRICK_LENGTH = HAMBRICK_TOPICS.reduce((total,topic)=>total+topic.draw,0);
+
 function hambrickIntro(){
  app.innerHTML=`<h1>${HAMBRICK_TITLE}</h1>
- <p class="sub">86 questions in the teacher’s order. You can skip questions and come back to them before submitting.</p>
+ <p class="sub">${HAMBRICK_LENGTH} questions selected at random across all five topics. You can skip questions and return to them before submitting. Answers appear after submission.</p>
  <div class="controls"><button class="btn primary" onclick="startHambrick()">Start Exam</button><button class="btn secondary" onclick="home()">Home</button></div>`;
 }
 function startHambrick(){
  mode="hambrick";
- quiz=HAMBRICK_QUESTIONS.map(([q,opts,key],i)=>({
-  q,opts,key,
-  accepted:HAMBRICK_ACCEPTED[i+1]??key,
-  note:HAMBRICK_NOTES[i+1],
-  diagram:i===38
- }));
+ const draw=HAMBRICK_TOPICS.flatMap(({draw,ranges})=>{
+  const numbers=ranges.flatMap(([first,last])=>Array.from({length:last-first+1},(_,i)=>first+i));
+  return sh(numbers).slice(0,draw);
+ });
+ quiz=sh(draw).map(number=>{
+  const [q,opts,key]=HAMBRICK_QUESTIONS[number-1];
+  return {
+   q,opts,key,
+   accepted:HAMBRICK_ACCEPTED[number]??key,
+   note:HAMBRICK_NOTES[number],
+   diagram:number===39
+  };
+ });
  idx=0;answers=[];selected=null;checked=false;
  question();
 }
