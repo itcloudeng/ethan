@@ -2,13 +2,13 @@ const DNA_CELL_LABELS = [
   ["Cell membrane", ["plasma membrane"], 78, 377],
   ["Cytoplasm", ["cytosol"], 122, 195],
   ["DNA", ["deoxyribonucleic acid", "double helix"], 310, 182],
-  ["Nuclear envelope", ["nuclear membrane"], 469, 193],
+  ["Nucleus", ["nuclear envelope", "nuclear membrane"], 469, 193],
   ["Transcription", ["rna synthesis"], 310, 339],
   ["mRNA", ["messenger rna"], 362, 401],
-  ["Nuclear pore", ["nuclear pore complex"], 308, 455],
+  ["Translation", ["protein synthesis"], 308, 455],
   ["tRNA", ["transfer rna", "trna carrying an amino acid"], 429, 463],
-  ["Growing polypeptide", ["polypeptide", "amino acid chain", "polypeptide chain", "protein chain", "growing protein"], 348, 488],
-  ["Translation", ["ribosome", "protein synthesis"], 358, 599],
+  ["Protein", ["growing polypeptide", "polypeptide", "amino acid chain", "polypeptide chain", "protein chain", "growing protein"], 348, 488],
+  ["Ribosome", [], 358, 599],
   ["mRNA", ["messenger rna"], 248, 532]
 ];
 
