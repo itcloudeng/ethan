@@ -56,7 +56,7 @@ function dnaPracticeMarkup(){
     aria-label="Go to cell label ${i+1}" style="left:${100*(x-left)/width}%;top:${100*(y-top)/height}%"
     data-dna-target="dna-cell-${i+1}">${i+1}</button>`).join("");
   return `<h2>DNA &amp; Protein Synthesis</h2>
-    <p class="muted">Use your school laptop for this one so you can see the diagrams while you type.</p>
+    <p class="muted">Best viewed in a full-screen window.</p>
     <form id="dnaPracticeForm">
       <section class="reviewCard dnaExercise">
         <h3>Label the cell</h3>
