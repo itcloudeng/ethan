@@ -22,6 +22,11 @@ const DNA_TRANSLATION_LABELS = [
   ["GCC triplet on that molecule", "Anticodon", ["trna anticodon"]],
   ["Bracketed AGU triplet on mRNA", "Codon", ["mrna codon", "rna codon"]]
 ];
+// Positions on the original worksheet for the corresponding translation fields.
+const DNA_TRANSLATION_SPOTS = [
+  [945,201], [978,456], [752,507], [1080,235],
+  [1105,301], [1105,339], [1105,377], [1003,523]
+];
 
 const DNA_AMINO_ACIDS = [
   "Alanine", "Arginine", "Asparagine", "Aspartic acid", "Cysteine", "Glutamic acid",
@@ -49,12 +54,16 @@ function dnaTextField(label, id, codon = false){
   return dnaField(label, id, `<input id="${id}" aria-describedby="${id}-feedback" autocomplete="off" spellcheck="false"${codon?' autocapitalize="characters"':""}>`);
 }
 
+function dnaHotspots([left, top, width, height], points, diagram){
+  return points.map(([x,y], i)=>`<button type="button" class="dnaSpot"
+    aria-label="Go to ${diagram} label ${i+1}" style="left:${100*(x-left)/width}%;top:${100*(y-top)/height}%"
+    data-dna-target="dna-${diagram}-${i+1}">${i+1}</button>`).join("");
+}
+
 function dnaPracticeMarkup(){
   const cellFrame = [50, 163, 535, 500];
-  const [left, top, width, height] = cellFrame;
-  const hotspots = DNA_CELL_LABELS.map(([, , x, y], i)=>`<button type="button" class="dnaSpot"
-    aria-label="Go to cell label ${i+1}" style="left:${100*(x-left)/width}%;top:${100*(y-top)/height}%"
-    data-dna-target="dna-cell-${i+1}">${i+1}</button>`).join("");
+  const translationFrame = [685, 180, 483, 370];
+  const cellPoints = DNA_CELL_LABELS.map(([, , x, y])=>[x,y]);
   return `<h2>DNA &amp; Protein Synthesis</h2>
     <p class="muted">Best viewed in a full-screen window.</p>
     <form id="dnaPracticeForm">
@@ -62,19 +71,16 @@ function dnaPracticeMarkup(){
         <h3>Label the cell</h3>
         <p>Select a number on the original diagram or type into the matching field.</p>
         <div class="dnaPair">
-          ${dnaFigure(cellFrame, "Original worksheet cell diagram with labels 1 through 11.", hotspots)}
+          ${dnaFigure(cellFrame, "Original worksheet cell diagram with labels 1 through 11.", dnaHotspots(cellFrame, cellPoints, "cell"))}
           <div class="dnaLabelFields">${DNA_CELL_LABELS.map((_,i)=>dnaTextField(`Label ${i+1}`, `dna-cell-${i+1}`)).join("")}</div>
         </div>
       </section>
       <section class="reviewCard dnaExercise">
         <h3>Label the translation diagram</h3>
-        <details class="reviewCard worksheetAnswers">
-          <summary>Show word bank</summary>
-          <p>${DNA_TRANSLATION_LABELS.map(([,answer])=>answer).sort((a,b)=>a.localeCompare(b)).join(" · ")}</p>
-        </details>
+        <p>Select a number on the diagram or type into the matching field.</p>
         <div class="dnaPair">
-          ${dnaFigure([685,187,483,363], "Original translation diagram showing the ribosome, tRNAs, and the mRNA strand.")}
-          <div class="dnaLabelFields">${DNA_TRANSLATION_LABELS.map(([label],i)=>dnaTextField(label, `dna-translation-${i+1}`)).join("")}</div>
+          ${dnaFigure(translationFrame, "Original translation diagram with labels 1 through 8.", dnaHotspots(translationFrame, DNA_TRANSLATION_SPOTS, "translation"))}
+          <div class="dnaLabelFields">${DNA_TRANSLATION_LABELS.map(([label],i)=>dnaTextField(`${i+1}. ${label}`, `dna-translation-${i+1}`)).join("")}</div>
         </div>
       </section>
       <section class="reviewCard dnaExercise">
