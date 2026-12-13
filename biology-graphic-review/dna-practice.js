@@ -68,6 +68,10 @@ function dnaPracticeMarkup(){
       </section>
       <section class="reviewCard dnaExercise">
         <h3>Label the translation diagram</h3>
+        <details class="reviewCard worksheetAnswers">
+          <summary>Show word bank</summary>
+          <p>${DNA_TRANSLATION_LABELS.map(([,answer])=>answer).sort((a,b)=>a.localeCompare(b)).join(" · ")}</p>
+        </details>
         <div class="dnaPair">
           ${dnaFigure([685,187,483,363], "Original translation diagram showing the ribosome, tRNAs, and the mRNA strand.")}
           <div class="dnaLabelFields">${DNA_TRANSLATION_LABELS.map(([label],i)=>dnaTextField(label, `dna-translation-${i+1}`)).join("")}</div>
