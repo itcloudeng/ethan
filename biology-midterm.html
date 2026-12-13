@@ -17,6 +17,7 @@ h1{font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15;margin:0 70px 7px 0}h2{
 .btn{border:0;border-radius:11px;padding:12px 16px;font-weight:760;cursor:pointer;touch-action:manipulation}.primary{background:var(--green);color:#fff}.secondary{background:#edf2ef;color:var(--ink)}.outline{background:#fff;border:1px solid var(--line)}.danger{color:var(--bad)}.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.controls .btn{min-width:120px}.btn:disabled{opacity:.5;cursor:not-allowed}
 .top{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding-right:64px;min-height:48px}.pill{background:#eef3f0;border-radius:999px;padding:7px 11px;font-size:.88rem;font-weight:720}.progress{height:9px;background:#e8eeea;border-radius:99px;overflow:hidden;margin:14px 0 22px}.progress>div{height:100%;background:var(--green)}
 .sectionTitle{font-size:.82rem;color:var(--green);font-weight:850;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}.q{font-size:1.18rem;font-weight:780;margin:0 0 16px}.answers{display:grid;gap:10px}.option{width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:13px;padding:14px 15px;font-size:1rem;cursor:pointer}.option.sel{border-color:var(--green);background:var(--green2)}.option.correct{border-color:var(--green);background:var(--green2)}.option.wrong{border-color:var(--bad);background:var(--badbg)}
+.practiceDiagram{display:block;width:320px;max-width:100%;height:auto;margin:0 0 16px;background:white}
 .feedback{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f5f8f6}.feedback.good{background:var(--green2)}.feedback.bad{background:var(--badbg)}
 .reviewCard{border:1px solid var(--line);border-radius:14px;padding:17px;margin:12px 0}.reviewCard h3{color:var(--navy)}.reviewCard ul{margin:9px 0 0;padding-left:22px}.reviewCard li{margin:5px 0}.equation{font-weight:760;background:#f5f8f6;border-radius:10px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}.compare{width:100%;border-collapse:collapse;margin-top:10px}.compare th,.compare td{text-align:left;border-bottom:1px solid var(--line);padding:9px 7px;vertical-align:top}.compare th{color:var(--muted);font-size:.88rem}
 .callout{border-left:4px solid var(--gold);background:#fffaf0;padding:12px 14px;border-radius:8px;margin:14px 0}.ready{border-left-color:var(--green);background:var(--green2)}.score{font-size:3rem;font-weight:850;line-height:1;margin:12px 0}.mastery{padding:14px;border:1px solid var(--line);border-radius:13px;margin:10px 0}.mastery strong{display:flex;justify-content:space-between;gap:12px}.bar{height:8px;background:#e8eeea;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green)}
@@ -28,6 +29,7 @@ h1{font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15;margin:0 70px 7px 0}h2{
 </style>
 </head>
 <body><div class="shell"><main class="card"><img class="logo" id="gibbonsLogo" alt="Gibbons logo"><div id="app"></div></main></div>
+<script src="biology-hambrick-practice.js"></script>
 <script>
 const UNITS={
  u1:{name:"Unit 1",title:"Biology and Scientific Investigation",short:"Scientific method"},
@@ -185,9 +187,8 @@ function home(){mode="";app.innerHTML=`
  <div class="eyebrow">Gibbons Honors Biology</div><h1>Midterm Study Center</h1>
  <div class="unitGrid">${Object.entries(UNITS).map(([u,v])=>`<button class="unitChip" onclick="reviewView('${u}')">${v.name}<small>${v.short}</small></button>`).join("")}</div>
  <div class="grid">
-  <button class="choice" onclick="practiceSetup()"><h3>Targeted Practice</h3><p>Choose a unit and question style with immediate feedback.</p></button>
-  <button class="choice" onclick="freeResponseView()"><h3>Free-Response Workshop</h3><p>Four prompts with checklists for planning answers in your own words.</p></button>
   <button class="choice" onclick="startTest()"><h3>40-Question Midterm</h3><p>Eight questions per unit. No feedback until submission.</p></button>
+  <button class="choice" onclick="hambrickIntro()"><h3>Ms Hambrick’s Practice</h3><p>86 questions from the teacher’s practice set.</p></button>
   <button class="choice wide" onclick="historyView()"><h3>Results and Readiness</h3><p>Track full-test scores, unit performance, and consistency on this browser.</p></button>
  </div>
  `}
@@ -211,22 +212,91 @@ function startPractice(unitOverride=null,typeOverride=null){
 }
 function startApplication(){mode="practice";currentUnit="all";quiz=sh(Q.filter(x=>x[1]!=="recall")).slice(0,20).map(makeItem);idx=0;answers=[];selected=null;checked=false;question()}
 function startTest(){mode="test";quiz=balancedTest();idx=0;answers=[];selected=null;checked=false;question()}
+const HAMBRICK_TITLE = "Ms Hambrick’s Practice";
+function hambrickIntro(){
+ app.innerHTML=`<h1>${HAMBRICK_TITLE}</h1>
+ <p class="sub">86 questions in the teacher’s order. You can skip questions and come back to them before submitting.</p>
+ <div class="controls"><button class="btn primary" onclick="startHambrick()">Start Exam</button><button class="btn secondary" onclick="home()">Home</button></div>`;
+}
+function startHambrick(){
+ mode="hambrick";
+ quiz=HAMBRICK_QUESTIONS.map(([q,opts,key],i)=>({
+  q,opts,key,
+  accepted:HAMBRICK_ACCEPTED[i+1]??key,
+  note:HAMBRICK_NOTES[i+1],
+  diagram:i===38
+ }));
+ idx=0;answers=[];selected=null;checked=false;
+ question();
+}
+function practiceDiagram(){
+ return `<img class="practiceDiagram" src="${HAMBRICK_DIAGRAM}" alt="Plant cell diagram with four numbered structures.">`;
+}
 function question(){let x=quiz[idx],answered=answers.filter(Boolean).length;app.innerHTML=`
- <div class="top"><span class="pill">${mode==="test"?"Full Midterm":"Practice"}</span><span class="pill">Question ${idx+1} of ${quiz.length}</span></div>
+ <div class="top"><span class="pill">${mode==="hambrick"?HAMBRICK_TITLE:mode==="test"?"Full Midterm":"Practice"}</span><span class="pill">Question ${idx+1} of ${quiz.length}</span></div>
  <div class="progress"><div style="width:${idx/quiz.length*100}%"></div></div>
- <div class="sectionTitle">${unitName(x.unit)} - ${TYPES[x.type]}</div><div class="q">${esc(x.q)}</div>
- <div class="answers">${x.opts.map((o,i)=>`<button class="option ${selected===o?"sel":""}" onclick="pick(${i})">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join("")}</div><div id="fb"></div>
+ ${mode==="hambrick"?"":`<div class="sectionTitle">${unitName(x.unit)} - ${TYPES[x.type]}</div>`}<div class="q">${esc(x.q)}</div>
+ ${x.diagram?practiceDiagram():""}
+ <div class="answers">${x.opts.map((o,i)=>`<button class="option ${selected===o?"sel":""}" aria-pressed="${selected===o}" onclick="pick(${i})">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join("")}</div><div id="fb"></div>
  <div class="controls">${mode==="practice"?`<button id="check" class="btn primary" onclick="checkPractice()" ${selected===null?"disabled":""}>Check Answer</button>`:`<button class="btn secondary" onclick="prev()" ${idx===0?"disabled":""}>Previous</button><button class="btn primary" onclick="nextTest()">${idx===quiz.length-1?"Review and Submit":"Next"}</button>`}<button class="btn outline" onclick="home()">Quit</button></div>
- ${mode==="test"?`<p class="small muted">${answered} of ${quiz.length} answered. You can change answers before submitting.</p>`:""}`;
- if(mode==="test"&&answers[idx]){selected=answers[idx].choice;highlightSelected()}}
-function highlightSelected(){[...document.querySelectorAll(".option")].forEach((b,i)=>b.classList.toggle("sel",quiz[idx].opts[i]===selected))}
-function pick(i){if(mode==="practice"&&checked)return;selected=quiz[idx].opts[i];highlightSelected();let c=document.getElementById("check");if(c)c.disabled=false;if(mode==="test")answers[idx]={choice:selected}}
+ ${mode!=="practice"?`<p class="small muted">${answered} of ${quiz.length} answered. ${mode==="hambrick"?`<button class="btn outline" onclick="reviewSubmit()">Review Answers</button>`:"You can change answers before submitting."}</p>`:""}`;
+ if(mode!=="practice"&&answers[idx]){selected=answers[idx].choice;highlightSelected()}}
+function highlightSelected(){[...document.querySelectorAll(".option")].forEach((b,i)=>{const active=quiz[idx].opts[i]===selected;b.classList.toggle("sel",active);b.setAttribute("aria-pressed",String(active))})}
+function pick(i){if(mode==="practice"&&checked)return;selected=quiz[idx].opts[i];highlightSelected();let c=document.getElementById("check");if(c)c.disabled=false;if(mode!=="practice")answers[idx]={choice:selected}}
 function checkPractice(){if(selected===null)return;checked=true;let x=quiz[idx],ok=selected===x.a;answers[idx]={choice:selected,ok};[...document.querySelectorAll(".option")].forEach((b,i)=>{let o=x.opts[i];if(o===x.a)b.classList.add("correct");else if(o===selected)b.classList.add("wrong");b.disabled=true});document.getElementById("fb").innerHTML=`<div class="feedback ${ok?"good":"bad"}"><strong>${ok?"Correct.":"Not quite."}</strong> ${esc(x.exp)}</div>`;document.querySelector(".controls").innerHTML=`<button class="btn primary" onclick="nextPractice()">${idx===quiz.length-1?"See Results":"Next Question"}</button><button class="btn outline" onclick="home()">Quit</button>`}
 function nextPractice(){if(idx===quiz.length-1)return practiceResult();idx++;selected=null;checked=false;question()}
 function practiceResult(){let n=answers.filter(a=>a?.ok).length;app.innerHTML=`<div class="eyebrow">Practice Complete</div><h1>Practice Result</h1><div class="score">${Math.round(n/quiz.length*100)}%</div><p>${n} of ${quiz.length} correct.</p><p class="muted">This score is for learning and is not added to full-test history.</p><div class="controls"><button class="btn primary" onclick="practiceSetup()">Practice Again</button><button class="btn secondary" onclick="home()">Home</button></div>`}
 function prev(){if(idx>0){idx--;selected=answers[idx]?.choice||null;question()}}
 function nextTest(){if(selected!==null)answers[idx]={choice:selected};if(idx<quiz.length-1){idx++;selected=answers[idx]?.choice||null;question()}else reviewSubmit()}
-function reviewSubmit(){let unanswered=quiz.length-answers.filter(Boolean).length;app.innerHTML=`<div class="eyebrow">Full Midterm</div><h1>Submit Your Test?</h1><p class="sub">Answers and explanations have not been shown.</p><div class="callout ${unanswered?"":"ready"}"><strong>${unanswered?`${unanswered} question${unanswered>1?"s":""} unanswered.`:"All 40 questions answered."}</strong></div><div class="controls"><button class="btn primary" onclick="submitTest()">Submit Test</button><button class="btn secondary" onclick="backToLast()">Go Back</button></div>`}
+function reviewSubmit(){
+ if(mode==="hambrick"){reviewHambrick();return}
+ let unanswered=quiz.length-answers.filter(Boolean).length;app.innerHTML=`<div class="eyebrow">Full Midterm</div><h1>Submit Your Test?</h1><p class="sub">Answers and explanations have not been shown.</p><div class="callout ${unanswered?"":"ready"}"><strong>${unanswered?`${unanswered} question${unanswered>1?"s":""} unanswered.`:"All 40 questions answered."}</strong></div><div class="controls"><button class="btn primary" onclick="submitTest()">Submit Test</button><button class="btn secondary" onclick="backToLast()">Go Back</button></div>`;
+}
+function jumpHambrick(index){
+ idx=index;
+ selected=answers[idx]?.choice??null;
+ question();
+}
+function reviewHambrick(){
+ const unanswered=quiz.length-answers.filter(Boolean).length;
+ app.innerHTML=`<div class="eyebrow">${HAMBRICK_TITLE}</div><h1>Review and Submit</h1>
+ <p>${unanswered?unanswered+" unanswered. Unanswered questions count as incorrect.":"All "+quiz.length+" questions answered."}</p>
+ <label for="hambrickJump">Jump to a question</label>
+ <select id="hambrickJump" onchange="if(this.value)jumpHambrick(Number(this.value)-1)">
+ <option value="">Choose</option>
+ ${quiz.map((_,i)=>`<option value="${i+1}">${i+1} · ${answers[i]?"Answered":"Unanswered"}</option>`).join("")}
+ </select>
+ <div class="controls"><button class="btn primary" onclick="submitHambrick()">Submit Exam</button><button class="btn secondary" onclick="jumpHambrick(idx)">Go Back</button></div>`;
+}
+function hambrickChoices(item,letters){
+ return [...letters].map(letter=>`${letter}. ${item.opts[letter.charCodeAt(0)-65]}`).join(" or ");
+}
+function submitHambrick(){
+ const graded=quiz.map((item,i)=>{
+  const choice=answers[i]?.choice;
+  const optionIndex=item.opts.indexOf(choice);
+  const correct=optionIndex>=0 && item.accepted.includes("ABCD"[optionIndex]);
+  return {item,number:i+1,choice,correct};
+ });
+ const score=graded.filter(result=>result.correct).length;
+ const review=graded.filter(({item,correct})=>!correct||item.note);
+ app.innerHTML=`<div class="eyebrow">${HAMBRICK_TITLE}</div><h1>Your Results</h1>
+ <div class="score">${Math.round(score/quiz.length*100)}%</div><p>${score} of ${quiz.length} correct</p>
+ <div class="controls"><button class="btn primary" onclick="startHambrick()">Retake Exam</button><button class="btn secondary" onclick="home()">Home</button></div>
+ ${review.length?`<h2>Missed Questions and Answer Notes</h2>`:""}
+ ${review.map(({item,number,choice,correct})=>{
+  const extra=[...item.accepted].filter(letter=>!item.key.includes(letter)).join("");
+  return `<article class="reviewItem">
+   <div class="sectionTitle">Question ${number} · ${correct?"Correct":choice===undefined?"Unanswered":"Incorrect"}</div>
+   <strong>${esc(item.q)}</strong>
+   ${item.diagram?practiceDiagram():""}
+   <p>Your answer: ${esc(choice??"No answer")}</p>
+   <p>Teacher’s key: <strong>${esc(hambrickChoices(item,item.key))}</strong></p>
+   ${extra?`<p>Also accepted: ${esc(hambrickChoices(item,extra))}</p>`:""}
+   ${item.note?`<p>${esc(item.note)}</p>`:""}
+  </article>`;
+ }).join("")}`;
+}
 function backToLast(){idx=quiz.length-1;selected=answers[idx]?.choice||null;question()}
 function submitTest(){let per={};Object.keys(UNITS).forEach(u=>per[u]={c:0,n:0});let correct=0,missed=[];quiz.forEach((x,i)=>{let choice=answers[i]?.choice||"No answer",ok=choice===x.a;per[x.unit].n++;if(ok){correct++;per[x.unit].c++}else missed.push({unit:x.unit,type:x.type,q:x.q,a:x.a,choice,exp:x.exp})});let rec={ts:new Date().toISOString(),score:correct,total:quiz.length,pct:Math.round(correct/quiz.length*100),per,missed};let h=getHist();h.push(rec);localStorage.setItem(key,JSON.stringify(h.slice(-50)));resultView(rec)}
 function confidence(h=getHist()){if(h.length<2)return{ok:false,msg:`Complete ${2-h.length} more full test${h.length===1?"":"s"} to build a consistency streak.`};let pass=r=>r.pct>=85&&Object.values(r.per).every(v=>v.n&&v.c/v.n>=.75),a=h[h.length-1],b=h[h.length-2];return pass(a)&&pass(b)?{ok:true,msg:"Two consecutive tests at 85%+ with every unit at 75%+."}:{ok:false,msg:"Target: two consecutive tests at 85%+ with every unit at 75%+."}}
